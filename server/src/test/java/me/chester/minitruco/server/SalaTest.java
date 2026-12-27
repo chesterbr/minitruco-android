@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
@@ -15,6 +16,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -91,6 +93,12 @@ class SalaTest {
         doNothing().when(jj2).println(any());
         doNothing().when(jj3).println(any());
         doNothing().when(jj4).println(any());
+    }
+
+    @AfterEach
+    void tearDown() {
+        // Evita side effect em outros testes
+        Sala.tempoInicioAutomatico = 45000;
     }
 
     @Test
@@ -545,5 +553,62 @@ class SalaTest {
 
         Sala.colocaEmSalaPublica(j1, "P");
         assertEquals(s, j1.getSala());
+    }
+
+    private Sala criaSalaCheiaComInicioAutomaticoEm500ms(boolean publica) {
+        Sala.tempoInicioAutomatico = 500;
+        Sala s = new Sala(publica, "P");
+        s.adiciona(j1);
+        s.adiciona(j2);
+        s.adiciona(j3);
+        s.adiciona(j4);
+        s.mandaInfoParaTodos();
+        return s;
+    }
+
+    @Test
+    void testSalaPublicaCheiaIniciaSozinhaAposEspera() throws InterruptedException {
+        Sala s = criaSalaCheiaComInicioAutomaticoEm500ms(true);
+        assertNull(s.getPartida());
+        Thread.sleep(1000);
+        assertNotNull(s.getPartida());
+        assertPosicoes(s, j1, j2, j3, j4);
+    }
+
+    @Test
+    void testSalaPrivadaCheiaNaoIniciaSozinha() throws InterruptedException {
+        Sala s = criaSalaCheiaComInicioAutomaticoEm500ms(false);
+        Thread.sleep(1000);
+        assertNull(s.getPartida());
+    }
+
+    @Test
+    void testMudancaNaSalaReiniciaEsperaDoInicioAutomatico() throws InterruptedException {
+        Sala s = criaSalaCheiaComInicioAutomaticoEm500ms(true);
+        Thread.sleep(300);
+        Comando.interpreta("R T", j1);
+        Thread.sleep(300); // Passou da espera original, mas não da nova
+        assertNull(s.getPartida());
+        Thread.sleep(700);
+        assertNotNull(s.getPartida());
+    }
+
+    @Test
+    void testSaidaDeJogadorCancelaInicioAutomatico() throws InterruptedException {
+        Sala s = criaSalaCheiaComInicioAutomaticoEm500ms(true);
+        Comando.interpreta("S", j1);
+        Thread.sleep(1000);
+        assertNull(s.getPartida());
+        assertEquals(3, s.getNumPessoas());
+    }
+
+    @Test
+    void testInicioAutomaticoNaoAfetaPartidaIniciadaPeloGerente() throws InterruptedException {
+        Sala s = criaSalaCheiaComInicioAutomaticoEm500ms(true);
+        Comando.interpreta("Q", j1);
+        Partida p = s.getPartida();
+        assertNotNull(p);
+        Thread.sleep(1000);
+        assertSame(p, s.getPartida());
     }
 }
