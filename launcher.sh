@@ -39,7 +39,10 @@ servidor_em_execucao() {
 }
 
 aguarda_mudanca_no_jar() {
-    (inotifywait -e close_write "$jar") & # em background para não bloquer o SIGTERM
+    # Observa o diretório, e não o arquivo: o Gradle substitui o .jar por um
+    # arquivo novo, e um watch no arquivo antigo (que o servidor mantém aberto)
+    # nunca dispararia. Em background para não bloquear o SIGTERM.
+    (inotifywait -e close_write --include "/$(basename "$jar")\$" "$(dirname "$jar")") &
     inotify_pid=$!
     # Também acorda se o servidor morrer sozinho (ex.: porta ainda ocupada pela
     # instância anterior), para que o supervisor possa reiniciar o launcher
