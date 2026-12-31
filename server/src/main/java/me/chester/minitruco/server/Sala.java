@@ -11,6 +11,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 import me.chester.minitruco.core.Jogador;
 import me.chester.minitruco.core.JogadorBot;
@@ -60,6 +62,12 @@ public class Sala {
     }
 
     /**
+     * Tempo (em ms) que o gerente de uma sala pública cheia tem para iniciar a
+     * partida; depois disso, ela inicia sozinha. Só não é final por causa dos testes.
+     */
+    static int tempoInicioAutomatico = 45000;
+
+    /**
      * Código usado para os amigos acharem a sala privada; null se for uma sala pública
      */
     final String codigo;
@@ -76,6 +84,11 @@ public class Sala {
      * Partida que está rodando nessa sala (se houver)
      */
     private PartidaLocal partida = null;
+
+    /**
+     * Muda a cada atualização da sala, invalidando inícios automáticos pendentes
+     */
+    private int numAtualizacao = 0;
 
     /**
      * Cria uma nova sala, pública ou privada
@@ -328,6 +341,9 @@ public class Sala {
 
     /**
      * Manda a notificação de informação da sala ("I ...") para todos os membros.
+     * <p>
+     * Como isso acontece a cada mudança na sala, também (re)agenda o início
+     * automático se ela for pública e estiver cheia.
      */
     public synchronized void mandaInfoParaTodos() {
         String strSala = (codigo == null) ? "PUB" : "PRI-" + codigo;
@@ -337,6 +353,21 @@ public class Sala {
                 ((JogadorConectado) jogadores[i]).println(
                     mensagem.replace(POSICAO_PLACEHOLDER, String.valueOf(i + 1)));
             }
+        }
+        int atualizacaoAgendada = ++numAtualizacao;
+        if (isPublica() && getNumPessoas() == 4) {
+            CompletableFuture.delayedExecutor(tempoInicioAutomatico, TimeUnit.MILLISECONDS)
+                .execute(() -> iniciaSeNaoMudou(atualizacaoAgendada));
+        }
+    }
+
+    /**
+     * Inicia a partida pelo gerente, desde que a sala continue cheia e não
+     * tenha mudado desde o agendamento
+     */
+    private synchronized void iniciaSeNaoMudou(int atualizacaoAgendada) {
+        if (atualizacaoAgendada == numAtualizacao && getNumPessoas() == 4) {
+            iniciaPartida(getGerente());
         }
     }
 
