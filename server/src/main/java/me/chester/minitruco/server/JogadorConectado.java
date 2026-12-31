@@ -192,7 +192,10 @@ public class JogadorConectado extends Jogador implements Runnable {
                 }
                 // Garante que o jogador saiu da sala, e os clientes vão ser notificados
                 s.remove(this);
-                s.mandaInfoParaTodos();
+                // Durante a partida não mandamos, pois o app fecharia o jogo
+                if (s.getPartida() == null) {
+                    s.mandaInfoParaTodos();
+                }
                 LOGGER.info(this + " finalizou thread");
             }
             finalizaThreadAuxiliar();
