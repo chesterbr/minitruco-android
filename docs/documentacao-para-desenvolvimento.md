@@ -306,9 +306,9 @@ Você pode jogar via nc ou telnet. Para isso:
 
 Você também pode conectar o aplicativo num servidor local (com ou sem keepalive). Os passos são:
 
-1) Colocar o IP do seu computador em `opcoes_default_servidor_local` no arquivo [`/values/opcoes.xml`](/app/src/main/res/values/opcoes.xml)
-2) Rodar o aplicativo num celular ou emulador
-3) Ativar o botão `Opcoes` e ativar o checkbox `Servidor de testes`
+1) Rodar o aplicativo num celular ou emulador
+2) Nas opções do aplicativo, ativar o checkbox `Servidor de Desenvolvimento`
+3) Em `IP do Servidor de Desenvolvimento`, colocar o IP do seu computador
 4) Ativer o botão `Internet`.
 
 TODO colocar um exemplo de jogo aqui (GIF ou whatnot)

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
     <PreferenceCategory android:title="Visual">
         <me.chester.minitruco.android.BaralhoPreference
             android:defaultValue="0"
@@ -52,8 +53,14 @@
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="servidorLocal"
-            android:summary="Usa o servidor local (hardcoded) ao invés do servidor do miniTruco"
+            android:summary="Usa o servidor local (IP abaixo) ao invés do servidor do miniTruco"
             android:title="Servidor de Desenvolvimento"/>
+        <EditTextPreference
+            android:defaultValue="@string/opcoes_default_servidor_local"
+            android:dependency="servidorLocal"
+            android:key="ipServidorLocal"
+            android:title="IP do Servidor de Desenvolvimento"
+            app:useSimpleSummaryProvider="true" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="jogoAutomatico"

@@ -25,7 +25,8 @@ public class PreferenceUtils {
 
     public static String getServidor(Context context) {
         return isServidorLocal(context) ?
-            context.getString(R.string.opcoes_default_servidor_local) :
+            getPreferences(context).getString("ipServidorLocal",
+                context.getString(R.string.opcoes_default_servidor_local)).trim() :
             context.getString(R.string.opcoes_default_servidor);
     }
 
