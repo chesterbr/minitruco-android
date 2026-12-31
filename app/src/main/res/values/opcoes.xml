@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="opcoes_default_servidor">minitruco.chester.me</string>
-    <string name="opcoes_default_servidor_local">10.0.0.197</string>
+    <string name="opcoes_default_servidor_local">10.0.2.2</string>
 
     <string-array name="fonte_nomes">
         <item>Normal</item>
