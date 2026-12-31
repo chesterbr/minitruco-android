@@ -12,13 +12,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.io.PrintStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 
 class JogadorConectadoTest {
@@ -173,4 +177,58 @@ class JogadorConectadoTest {
         }
     }
 
+    // Ponta a ponta: dois clientes de verdade (via socket local) numa partida
+    @Test
+    void testQuedaDeConexaoNaoMandaInfoDaSalaDuranteAPartida() throws Exception {
+        Sala.limpaSalas();
+        try (ServerSocket servidor = new ServerSocket(0);
+             Socket ana = new Socket(InetAddress.getLoopbackAddress(), servidor.getLocalPort());
+             Socket anaNoServidor = servidor.accept();
+             Socket bia = new Socket(InetAddress.getLoopbackAddress(), servidor.getLocalPort());
+             Socket biaNoServidor = servidor.accept()) {
+            Thread.ofPlatform().daemon().start(new JogadorConectado(anaNoServidor));
+            Thread.ofPlatform().daemon().start(new JogadorConectado(biaNoServidor));
+            ana.setSoTimeout(5000);
+            bia.setSoTimeout(5000);
+            BufferedReader daAna = leitor(ana);
+            BufferedReader daBia = leitor(bia);
+            PrintStream paraAna = new PrintStream(ana.getOutputStream(), true);
+            PrintStream paraBia = new PrintStream(bia.getOutputStream(), true);
+
+            paraAna.println("N Ana");
+            paraAna.println("E PUB P");
+            leAte(daAna, "I ");
+            paraBia.println("N Bia");
+            paraBia.println("E PUB P");
+            leAte(daBia, "I ");
+            paraAna.println("Q");
+            leAte(daAna, "P ");
+
+            bia.close();
+            leAte(daAna, "! T Bia saiu");
+
+            // O servidor espera 2s antes de tirar Bia da sala; aguardamos mais que isso
+            ana.setSoTimeout(1000);
+            long fim = System.currentTimeMillis() + 3000;
+            while (System.currentTimeMillis() < fim) {
+                try {
+                    String linha = daAna.readLine();
+                    assertFalse(linha.startsWith("I "), "Info da sala fecharia o jogo no app: " + linha);
+                } catch (SocketTimeoutException e) {
+                    // Nada chegou neste intervalo
+                }
+            }
+        }
+    }
+
+    private BufferedReader leitor(Socket s) throws IOException {
+        return new BufferedReader(new InputStreamReader(s.getInputStream()));
+    }
+
+    private void leAte(BufferedReader leitor, String prefixo) throws IOException {
+        String linha;
+        do {
+            linha = leitor.readLine();
+        } while (!linha.startsWith(prefixo));
+    }
 }
