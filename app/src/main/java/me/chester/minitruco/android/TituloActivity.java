@@ -182,7 +182,7 @@ public class TituloActivity extends SalaActivity {
         btnInternet.setVisibility(temInternet ? View.VISIBLE : View.GONE);
         if (temBluetooth) {
             btnBluetooth.setOnClickListener(v -> {
-                perguntaCriarOuProcurarBluetooth();
+                pedeNome((nome) -> perguntaCriarOuProcurarBluetooth());
             });
         }
         if (temInternet) {
