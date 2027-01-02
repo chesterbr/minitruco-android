@@ -1769,6 +1769,10 @@ public class EstrategiaGasparotto implements Estrategia {
      */
     @Override
     public boolean aceitaTruco(SituacaoJogo s) {
+        // se já perdemos a mão, estão trucando de provocação
+        if (s.isMaoPerdida())
+            return false;
+
         classificaCartas(s);
 
         // não vai nem ter graça...

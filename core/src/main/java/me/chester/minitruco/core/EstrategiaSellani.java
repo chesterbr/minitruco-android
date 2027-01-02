@@ -586,6 +586,10 @@ public class EstrategiaSellani implements Estrategia {
      */
     @Override
     public boolean aceitaTruco(SituacaoJogo s) {
+        // se já perdemos a mão, estão trucando de provocação
+        if (s.isMaoPerdida())
+            return false;
+
         classificaCartas(s);
 
         // se estou com o casal maior não vai nem ter graça...

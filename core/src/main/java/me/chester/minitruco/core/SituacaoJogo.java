@@ -102,4 +102,49 @@ public class SituacaoJogo {
      */
     public boolean podeFechada;
 
+    /**
+     * Informa se a dupla do jogador já perdeu a mão, não importa o que ainda
+     * seja jogado.
+     * <p>
+     * Considera apenas o que o jogador vê; se o parceiro ainda não jogou nesta
+     * rodada, ele pode virar o jogo, então a mão não é dada como perdida.
+     */
+    public boolean isMaoPerdida() {
+        int equipe = (posJogador - 1) % 2 + 1;
+        boolean primeiraNossa = resultadoRodada[0] == equipe;
+        if (numRodadaAtual == 1 || (numRodadaAtual == 2 && primeiraNossa)) {
+            return false;
+        }
+
+        Carta[] mesa = cartasJogadas[numRodadaAtual - 1];
+        int eu = posJogador - 1;
+        int parceiro = (eu + 2) % 4;
+        if (mesa[parceiro] == null) {
+            return false;
+        }
+
+        int nossaMaior = maiorValor(mesa[parceiro], mesa[eu]);
+        if (mesa[eu] == null) {
+            nossaMaior = Math.max(nossaMaior, maiorValor(cartasJogador));
+        }
+        int maiorDeles = maiorValor(mesa[(eu + 1) % 4], mesa[(eu + 3) % 4]);
+
+        // Empate nesta rodada dá a mão para quem fez a primeira
+        boolean primeiraDeles = !primeiraNossa && resultadoRodada[0] != 3;
+        return nossaMaior < maiorDeles || (primeiraDeles && nossaMaior == maiorDeles);
+    }
+
+    /**
+     * Valor da maior carta, ignorando as nulas (-1 se não houver nenhuma)
+     */
+    private int maiorValor(Carta... cartas) {
+        int maior = -1;
+        for (Carta c : cartas) {
+            if (c != null) {
+                maior = Math.max(maior, c.getValorTruco(manilha));
+            }
+        }
+        return maior;
+    }
+
 }
