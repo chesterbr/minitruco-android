@@ -201,6 +201,7 @@ public class ClienteInternetActivity extends SalaActivity {
                     socket.getOutputStream())), true);
             in = new BufferedReader(new InputStreamReader(
                     socket.getInputStream()));
+            InternetUtils.iniciaProtocoloMiniTruco(in, out, servidor);
             // Envia a versão do app para o servidor ver se é compatível
             enviaLinha("B " + BuildConfig.VERSION_CODE);
             // Envia o nome que já foi sanitizado e salvo na TituloActivity

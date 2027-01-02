@@ -11,6 +11,7 @@ import android.content.Context;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.List;
@@ -21,6 +22,32 @@ import java.util.List;
 public class InternetUtils {
 
     static boolean mostrouConvite = false;
+
+    /**
+     * Pede ao servidor, via HTTP, para mudar a conexão para o protocolo do
+     * miniTruco, consumindo a resposta até o fim dos cabeçalhos.
+     *
+     * @throws IOException se o servidor não responder com 101 Switching Protocols
+     */
+    static void iniciaProtocoloMiniTruco(BufferedReader in, PrintWriter out, String servidor) throws IOException {
+        out.write("GET /conectar HTTP/1.1\r\n" +
+            "Host: " + servidor + "\r\n" +
+            "Upgrade: minitruco\r\n" +
+            "Connection: Upgrade\r\n" +
+            "\r\n");
+        out.flush();
+        String status = in.readLine();
+        if (status == null || !status.matches("HTTP/1\\.[01] 101( .*)?")) {
+            throw new IOException("Resposta inesperada do servidor: " + status);
+        }
+        String cabecalho;
+        do {
+            cabecalho = in.readLine();
+            if (cabecalho == null) {
+                throw new IOException("Resposta incompleta do servidor");
+            }
+        } while (!cabecalho.isEmpty());
+    }
 
     /**
      * Diz se devemos mostrar um toast convidando a pessoa para jogar na
