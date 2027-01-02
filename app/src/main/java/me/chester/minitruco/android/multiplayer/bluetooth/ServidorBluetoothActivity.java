@@ -237,7 +237,9 @@ public class ServidorBluetoothActivity extends BluetoothActivity {
 
         // Recolhe os apelidos atuais
         String[] apelidos = new String[4];
-        apelidos[0] = Jogador.sanitizaNome(btAdapter.getName());
+        apelidos[0] = Jogador.sanitizaNome(PreferenceManager
+                .getDefaultSharedPreferences(this)
+                .getString("nome_multiplayer", btAdapter.getName()));
         for(int i = 1; i <= 3; i++) {
             if (jogadores[i - 1] != null) {
                 apelidos[i] = jogadores[i - 1].getNome();

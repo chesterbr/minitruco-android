@@ -93,6 +93,10 @@ public class JogadorBluetooth extends Jogador implements Runnable {
                         case 'C':
                             partida.respondeAumento(this, false);
                             break;
+                        case 'N':
+                            setNome(Jogador.sanitizaNome(args[1]));
+                            servidor.atualizaClientes();
+                            break;
                         case 'B':
                             int versaoCliente = Integer.parseInt(args[1]);
                             int versaoServidor = BuildConfig.VERSION_CODE;

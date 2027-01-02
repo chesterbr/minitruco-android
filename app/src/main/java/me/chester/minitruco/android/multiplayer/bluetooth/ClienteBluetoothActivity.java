@@ -8,6 +8,8 @@ import android.bluetooth.BluetoothSocket;
 import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.preference.PreferenceManager;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -95,6 +97,13 @@ public class ClienteBluetoothActivity extends BluetoothActivity implements
             in = socket.getInputStream();
             out = socket.getOutputStream();
             enviaLinha("B " + BuildConfig.VERSION_CODE);
+            // Envia o nome que já foi sanitizado e salvo na TituloActivity
+            // (se não houver, o servidor mantém o nome Bluetooth)
+            String nome = PreferenceManager.getDefaultSharedPreferences(this)
+                    .getString("nome_multiplayer", null);
+            if (nome != null) {
+                enviaLinha("N " + nome);
+            }
             while ((c = in.read()) != -1) {
                 if (c == SEPARADOR_REC) {
                     if (sbLinha.length() > 0) {

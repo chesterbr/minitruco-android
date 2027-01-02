@@ -45,8 +45,8 @@
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="semprePerguntarNome"
-            android:summary="Desligue para entrar direto no jogo via internet usando o último nome aceito ou um nome sugerido."
-            android:title="Perguntar nome no jogo internet" />
+            android:summary="Desligue para entrar direto no jogo multiplayer usando o último nome aceito ou um nome sugerido."
+            android:title="Perguntar nome no jogo multiplayer" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="Desenvolvimento (️☠=PRE-RI-GO, não mexa)">
